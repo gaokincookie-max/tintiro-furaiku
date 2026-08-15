@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>賽ノ目 v0.05 — ショップ・遺物版</title><style>
+:root{--bg:#0d0b09;--panel:#1b1713;--line:#3d3125;--text:#f3eadc;--muted:#ab9c89;--gold:#d5ad63}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 0%,rgba(213,173,99,.08),transparent 35%),linear-gradient(#0a0908,#12100e 55%,#0d0b0a);color:var(--text);font-family:ui-serif,"Yu Mincho","Hiragino Mincho ProN",serif}button,input{font:inherit}button{cursor:pointer;border-radius:12px;border:1px solid var(--line);padding:12px 18px;background:#211b16;color:var(--text)}button:disabled{opacity:.4;cursor:not-allowed}#app{max-width:1180px;margin:auto;padding:24px}.topbar{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:28px}h1{margin:0;font-size:34px;letter-spacing:.12em}.subtitle,.kicker{font-size:11px;letter-spacing:.2em;color:var(--gold)}.hud{display:flex;gap:24px}.hud div{text-align:right}.hud span{display:block;color:var(--muted);font-size:12px}.screen{display:none}.screen.active{display:block}.hidden{display:none!important}.card{background:linear-gradient(rgba(34,29,24,.97),rgba(25,21,18,.97));border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.28)}.hero{padding:52px;max-width:760px;margin:42px auto 24px;text-align:center}.hero h2{font-size:38px;margin:10px 0 16px}.hero p,.muted{color:var(--muted)}.hero p{line-height:1.9}.rules{padding:26px 32px;max-width:760px;margin:auto}.rules li{margin:8px 0;color:#d7cbbd}.primary{background:linear-gradient(#7e5b24,#5e421c);border-color:#a27b39;color:#fff4d8}.secondary{background:#2a2119}.ghost{background:transparent}.big{min-width:220px;margin:7px}.section-head{display:flex;justify-content:space-between;gap:20px;align-items:center}.section-head h2{margin:4px 0;font-size:30px}.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}.room{padding:22px;min-height:210px;display:flex;flex-direction:column}.room h3{font-size:22px;margin:6px 0}.room p{color:var(--muted);line-height:1.6;flex:1}.room .meta{font-size:12px;color:#f0cf88}.room button{width:100%;margin-top:10px}.note{margin-top:14px;color:var(--muted);font-size:12px}.enemyMoney{color:var(--muted)}.enemyMoney strong{color:var(--text);font-size:22px}.battle-layout{display:grid;grid-template-columns:1.4fr .8fr;gap:18px}.battle,.log-panel{padding:24px}.round-row,.role-row{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0}.bet-panel{padding:20px 0}.bet-line{display:flex;gap:18px;align-items:center;margin:12px 0}.bet-line input{width:100%}.small{font-size:12px}.cpu-bet{font-size:22px;margin:18px 0}.turn-banner{text-align:center;color:var(--gold);letter-spacing:.12em;margin-top:16px}.dice-row{display:flex;justify-content:center;gap:16px;margin:26px 0}.die{width:94px;height:94px;border-radius:18px;border:1px solid #7a6347;background:linear-gradient(145deg,#ede2ce,#bbaa8e);color:#17120e;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700}.result-box{text-align:center;min-height:72px}.result-box strong{display:block;font-size:24px;margin-top:6px}#rollBtn{display:block;margin:16px auto}.round-result{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:14px;text-align:center}.log{max-height:540px;overflow:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.65}.log-entry{padding:8px 0;border-bottom:1px dashed #33291f}.summary{max-width:640px;margin:60px auto;padding:42px;text-align:center}.summary h2{font-size:36px}.summary-stat{font-size:22px;margin:14px 0}.danger{border-color:#6f2d29}
+/* v0.02: dice loadout + rolling presentation */
+.loadout-wrap{display:grid;grid-template-columns:1fr .8fr;gap:18px}.inventory,.loadout-info{padding:24px}.dice-inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px 0}.dice-card{padding:16px;border:1px solid var(--line);border-radius:15px;background:#17130f;transition:.18s}.dice-card.selected{border-color:#c79a4d;box-shadow:0 0 0 2px rgba(213,173,99,.15),0 0 24px rgba(213,173,99,.09)}.dice-card h4{margin:8px 0 5px}.dice-card .faces{font-family:ui-monospace,monospace;font-size:13px;color:#e7d4b2}.dice-card button{width:100%;margin-top:12px}.selected-count{font-size:26px;color:#f0cf88}.loadout-slots{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.loadout-slot{min-width:82px;padding:12px;border:1px dashed #6e573c;border-radius:12px;text-align:center;color:#d9c7a7;background:#15110e}
+.bowl{position:relative;min-height:280px;margin:20px 0;border-radius:50% / 22%;overflow:hidden;border:3px solid #5d432b;background:radial-gradient(ellipse at center,#37291e 0 30%,#241a13 62%,#120d0a 100%);box-shadow:inset 0 18px 45px rgba(0,0,0,.65),inset 0 -10px 24px rgba(166,113,56,.16),0 14px 35px rgba(0,0,0,.34)}.bowl:before{content:'';position:absolute;left:5%;right:5%;top:8%;height:20%;border-radius:50%;border-top:2px solid rgba(240,207,136,.18);pointer-events:none}.bowl .dice-row{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;gap:18px}.die{position:relative;transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}.die.rolling{animation:diceTumble .16s linear infinite;filter:blur(.4px);box-shadow:0 10px 15px rgba(0,0,0,.35)}.die:nth-child(2).rolling{animation-direction:reverse;animation-duration:.13s}.die:nth-child(3).rolling{animation-duration:.19s}@keyframes diceTumble{0%{transform:translate(-8px,-6px) rotate(-14deg) scale(.95)}25%{transform:translate(10px,7px) rotate(8deg) scale(1.03)}50%{transform:translate(6px,-10px) rotate(18deg) scale(.97)}75%{transform:translate(-11px,6px) rotate(-7deg) scale(1.04)}100%{transform:translate(-8px,-6px) rotate(-14deg) scale(.95)}}
+.result-box{position:relative}.result-box strong{font-size:42px;line-height:1.1;letter-spacing:.05em;text-shadow:0 4px 20px rgba(0,0,0,.5)}.result-box strong.special{font-size:54px;color:#ffe0a0;animation:resultPop .52s cubic-bezier(.2,.9,.2,1.2);text-shadow:0 0 10px rgba(255,207,112,.6),0 0 28px rgba(196,121,31,.4)}.result-box strong.bad-special{font-size:54px;color:#ff8d7f;animation:resultShake .46s ease;text-shadow:0 0 20px rgba(216,70,60,.45)}@keyframes resultPop{0%{transform:scale(.45);opacity:0}65%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}@keyframes resultShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.special-flash{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle,rgba(242,198,107,.18),rgba(0,0,0,.72));animation:flashAway 1.05s ease forwards}.special-flash.bad{background:radial-gradient(circle,rgba(210,61,48,.2),rgba(0,0,0,.78))}.special-flash .flash-word{font-size:clamp(52px,10vw,118px);font-weight:800;letter-spacing:.12em;color:#ffe7ad;text-shadow:0 0 14px #d9a44d,0 0 50px rgba(226,152,49,.55);animation:flashWord .85s cubic-bezier(.15,.85,.2,1)}.special-flash.bad .flash-word{color:#ff978b;text-shadow:0 0 14px #b73b32,0 0 50px rgba(199,53,43,.55)}@keyframes flashWord{0%{opacity:0;transform:scale(.35) rotate(-3deg)}45%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:scale(1)}}@keyframes flashAway{0%,65%{opacity:1}100%{opacity:0}}
+@media(max-width:820px){#app{padding:14px}.choice-grid,.battle-layout,.loadout-wrap{grid-template-columns:1fr}.hero{padding:28px 20px}.hero h2{font-size:30px}.section-head{align-items:flex-start;flex-direction:column}.die{width:78px;height:78px;font-size:36px}}
+
+
+.settings{padding:24px 30px;max-width:760px;margin:18px auto}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.setting-item{padding:16px;border:1px solid var(--line);border-radius:14px;background:#15110e}.setting-item label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}.setting-item select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#211b16;color:var(--text)}.duel-result{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;margin:12px 0 16px}.duel-side{padding:14px;border:1px solid var(--line);border-radius:12px;background:#17130f}.duel-side .who{font-size:12px;color:var(--muted);margin-bottom:5px}.duel-side .role{font-size:24px;font-weight:700}.duel-vs{font-size:18px;color:var(--gold)}.winner-banner{font-size:30px;font-weight:800;color:#f0cf88;margin:8px 0}.winner-banner.lose{color:#d9867c}@media(max-width:700px){.settings-grid{grid-template-columns:1fr}.duel-result{grid-template-columns:1fr}.duel-vs{text-align:center}}
+
+/* v0.05: shop / relics / rarity */
+:root{--common:#f1f1ef;--uncommon:#62c879;--rare:#5fa7ff;--epic:#b66cff;--boss:#ff5e5e}
+.top-actions{display:flex;gap:8px;align-items:center}.mini-btn{padding:8px 12px;font-size:12px}
+.rarity-common{--rarity:var(--common)}.rarity-uncommon{--rarity:var(--uncommon)}.rarity-rare{--rarity:var(--rare)}.rarity-epic{--rarity:var(--epic)}.rarity-boss{--rarity:var(--boss)}
+.rarity-frame{border:2px solid var(--rarity)!important;box-shadow:0 0 0 1px rgba(255,255,255,.04),0 0 22px color-mix(in srgb,var(--rarity) 18%, transparent)}
+.rarity-label{font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--rarity);text-transform:uppercase}.rarity-badge{display:inline-flex;align-items:center;gap:6px;width:max-content;padding:5px 10px;border-radius:999px;border:2px solid var(--rarity);color:var(--rarity);background:#17130f;font-size:10px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;box-shadow:0 0 0 1px rgba(255,255,255,.05),0 0 10px var(--rarity)}.rarity-dot{width:7px;height:7px;border-radius:50%;background:var(--rarity);box-shadow:0 0 8px var(--rarity)}
+.shop-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:20px}.shop-card{position:relative;padding:16px;min-height:290px;display:flex;flex-direction:column;background:#17130f;border-radius:16px}.shop-card h3{margin:8px 0 7px;font-size:19px}.shop-card p{color:var(--muted);font-size:13px;line-height:1.55;flex:1}.shop-price{font-size:23px;color:var(--rarity);margin:8px 0;font-weight:900;text-shadow:0 0 14px color-mix(in srgb,var(--rarity) 22%, transparent)}.shop-actions{display:grid;gap:7px}.shop-actions button{padding:9px 10px}.sold{opacity:.45;filter:grayscale(.5)}.sold:after{content:'売切';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;letter-spacing:.16em;background:rgba(10,8,7,.55);border-radius:14px}.shop-header-meta{display:flex;gap:10px;flex-wrap:wrap}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 11px;font-size:12px;color:var(--muted)}
+.inventory-tabs{display:flex;gap:8px;margin:12px 0}.sell-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.sell-card{padding:13px;border:1px solid var(--line);border-radius:12px;background:#15110e}.sell-card h4{margin:5px 0}.sell-card button{width:100%;padding:8px;margin-top:8px}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:120;opacity:0;pointer-events:none;transition:.2s}.drawer-backdrop.open{opacity:1;pointer-events:auto}.relic-drawer{position:fixed;right:0;top:0;bottom:0;width:min(440px,92vw);z-index:121;background:#15110e;border-left:1px solid var(--line);transform:translateX(100%);transition:.25s ease;box-shadow:-20px 0 60px rgba(0,0,0,.45);padding:24px;overflow:auto}.relic-drawer.open{transform:translateX(0)}.drawer-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.relic-list{display:grid;gap:11px;margin-top:16px}.relic-item{padding:14px 15px;border-radius:12px;background:#1d1814;border-left:5px solid var(--rarity);border-top:1px solid #33291f;border-right:1px solid #33291f;border-bottom:1px solid #33291f}.relic-item h4{margin:5px 0 6px}.relic-item p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}.empty-note{padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.toast-stack{position:fixed;right:18px;top:18px;z-index:150;display:flex;flex-direction:column;gap:9px;pointer-events:none}.relic-toast{width:min(340px,calc(100vw - 36px));padding:13px 15px;background:#17130f;border:1px solid #40352a;border-left:5px solid var(--rarity);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.42);animation:toastIn .28s ease,toastOut .28s ease 2.3s forwards}.relic-toast .tname{font-weight:800;margin-bottom:3px}.relic-toast .tdesc{font-size:12px;color:var(--muted)}@keyframes toastIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes toastOut{to{opacity:0;transform:translateX(28px)}}
+.relic-trigger{animation:relicPulse .65s ease}@keyframes relicPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--rarity) 55%, transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.dice-card .rarity-label{margin-top:4px}.faces.large{font-size:15px;letter-spacing:.08em}.shop-section{padding:24px;margin-top:18px}.shop-section h3{margin-top:0}
+@media(max-width:1000px){.shop-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){.shop-grid{grid-template-columns:1fr}.top-actions{flex-wrap:wrap}.shop-card{min-height:250px}}
+
+/* v0.07 bosses / boss rewards */
+.boss-room{border-color:#7b2828!important;box-shadow:0 0 0 1px rgba(255,94,94,.18),0 20px 55px rgba(92,0,0,.24)!important}
+.boss-room .kicker,.boss-title{color:#ff6b6b}
+.boss-note{padding:11px 14px;border:1px solid #6d2a2a;border-radius:12px;background:rgba(105,25,25,.18);color:#ffc7c7;margin:12px 0}
+.quick-bets{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.quick-bets button{padding:8px 11px;min-width:60px}
+.reward-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}
+.reward-card{padding:20px;text-align:left;position:relative}
+.reward-card h3{margin:10px 0 8px}
+.reward-card p{color:var(--muted);line-height:1.55;min-height:72px}
+.reward-card .reward-pick{width:100%;margin-top:10px}
+.reward-card.boss{border:2px solid #ff5e5e;box-shadow:0 0 22px rgba(255,70,70,.15)}
+.reward-select-card{padding:16px;cursor:pointer}
+.reward-select-card.selected{outline:3px solid #f0cf88;transform:translateY(-2px)}
+.reward-select-card.disabled{opacity:.45;pointer-events:none}
+.reward-actions{text-align:center;margin-top:16px}
+.boss-intro{position:fixed;inset:0;z-index:180;background:rgba(5,3,3,.91);display:flex;align-items:center;justify-content:center;animation:fadeBoss .3s ease}
+.boss-intro-inner{text-align:center;padding:30px}
+.boss-intro .boss-kicker{letter-spacing:.35em;color:#ff6262;font-size:13px}
+.boss-intro .boss-name{font-size:clamp(38px,8vw,76px);margin:12px 0;color:#fff0e8;text-shadow:0 0 28px rgba(255,70,70,.3)}
+.boss-intro .boss-desc{color:#c9b4aa}
+@keyframes fadeBoss{from{opacity:0}to{opacity:1}}
+@media(max-width:820px){.reward-grid{grid-template-columns:1fr}}
+
+
+.relic-toast.enemy{
+  border-color:#b84a4a!important;
+  background:linear-gradient(180deg,rgba(87,24,24,.97),rgba(42,15,15,.97))!important;
+  box-shadow:0 10px 32px rgba(120,20,20,.28)!important;
+}
+.relic-toast.enemy::before{
+  content:"ENEMY";
+  display:inline-block;
+  margin-right:8px;
+  padding:2px 6px;
+  border:1px solid #ff6868;
+  border-radius:999px;
+  color:#ff9a9a;
+  font-size:9px;
+  letter-spacing:.14em;
+}
+
+</style></head>
+<body><div id="app">
+<header class="topbar"><div><h1>賽ノ目</h1><div class="subtitle">CHINCHIRO ROGUELIKE — v0.07</div></div><div id="runHud" class="top-actions hidden"><div class="hud"><div><span>階層</span><strong id="floorText">1F</strong></div><div><span>所持金</span><strong id="moneyText">50両</strong></div></div><button id="relicBtn" class="secondary mini-btn">遺物 <span id="relicCountText">0</span></button></div></header>
+<main>
+<section id="menuScreen" class="screen active"><div class="hero card"><div class="kicker">地下賭場へようこそ</div><h2>所持金が、そのまま命だ。</h2><p>三つの骰子を振り、勝って金を増やし、より深い階層へ。骰子を選び、器へ投げ込み、勝って金を増やしながらより深い階層へ。演出と骰子編成を追加した試作です。</p><button id="startBtn" class="primary big">一人用ローグライク</button><button class="ghost big" disabled>対戦モード（準備中）</button></div><div class="settings card"><div class="kicker">PLAY SETTINGS</div><h3>プレイ設定</h3><div class="settings-grid"><div class="setting-item"><label for="playerRollMode">自分の投擲</label><select id="playerRollMode"><option value="manual">手動で振る</option><option value="auto">自動で振る</option></select></div><div class="setting-item"><label for="speedMode">演出速度</label><select id="speedMode"><option value="slow">ゆっくり</option><option value="normal" selected>標準</option><option value="fast">高速</option></select></div></div><p class="muted small">高速にすると投擲・役演出・相手ターンの間隔が短くなります。設定はこの端末に保存されます。</p></div><div class="rules card"><h3>基本ルール</h3><ul><li>初期所持金50両。0両で破産。</li><li>親と子は1勝負ごとに交代。</li><li>子が賭け金を決め、子→親の順に振る。</li><li>最大3投。役が成立したらその場で確定。</li><li>同じ役・目なし同士は親の勝ち。</li><li>ピンゾロ5倍 / アラシ3倍 / シゴロ2倍 / 通常1倍 / ヒフミは2倍払い。</li><li>通常卓は親番が3往復（6勝負）するか、どちらかが破産すると終了。</li></ul></div></section>
+<section id="floorScreen" class="screen"><div class="section-head"><div><div class="kicker">NEXT FLOOR</div><h2 id="floorHeading">第1階層</h2></div><button id="roomRerollBtn" class="secondary">部屋をリロール <span id="roomRerollCost">5両</span></button></div><p class="muted">行き先を1つ選択。通常卓・低配当卓・高配当卓・支度場・ショップから選ばれます。</p><div id="roomChoices" class="choice-grid"></div><div class="note">部屋リロール：最大3回 / 5 → 10 → 20両</div></section>
+<section id="loadoutScreen" class="screen"><div class="section-head"><div><div class="kicker">DICE LOADOUT</div><h2>使用する骰子を選ぶ</h2></div><div class="enemyMoney">使用数 <strong id="useDiceCountText">3個</strong></div></div><p class="muted">この卓で使う骰子を選択します。現在は初期の通常骰子3個のみですが、今後ショップなどで所持骰子が増えます。</p><div class="loadout-wrap"><div class="inventory card"><h3>所持骰子</h3><div id="diceInventory" class="dice-inventory"></div></div><div class="loadout-info card"><div class="kicker">SELECTED</div><h3>今回の骰子</h3><div id="selectedDiceCount" class="selected-count">3 / 3</div><div id="loadoutSlots" class="loadout-slots"></div><p class="muted small">役判定には選択した骰子を使用します。将来「使用骰子+1」を得た場合はここが4個、5個へ増えます。</p><button id="startTableBtn" class="primary big">この骰子で卓につく</button></div></div></section><section id="shopScreen" class="screen"><div class="section-head"><div><div class="kicker">UNDERGROUND SHOP</div><h2>地下商店</h2></div><div class="shop-header-meta"><div class="pill">商品リロール <strong id="shopRerollCount">0 / 3</strong></div><div class="pill">次回 <strong id="shopNextRerollCost">2両</strong></div></div></div><p class="muted">遺物3点・骰子2点。購入された枠は補充されません。リロールは1枠だけを更新し、店全体で最大3回です。</p><div id="shopGrid" class="shop-grid"></div><div class="shop-section card"><div class="section-head"><div><div class="kicker">SELL</div><h3>手持ちを売る</h3></div><div class="muted small">売却額は基準価格のおよそ40%</div></div><div class="inventory-tabs"><button id="showSellDice" class="secondary mini-btn">骰子</button><button id="showSellRelics" class="secondary mini-btn">遺物</button></div><div id="sellGrid" class="sell-grid"></div></div><div style="text-align:center;margin-top:18px"><button id="leaveShopBtn" class="primary big">店を出る</button></div></section><section id="tableScreen" class="screen"><div class="section-head"><div><div class="kicker" id="tableTypeKicker">NORMAL TABLE</div><h2 id="tableName">通常卓</h2></div><div class="enemyMoney">相手 <strong id="enemyMoneyText">50両</strong></div></div><div class="battle-layout"><div class="battle card"><div class="round-row"><span>勝負</span><strong id="roundText">1 / 6</strong></div><div class="role-row"><div>あなた：<strong id="playerRoleText">子</strong></div><div>相手：<strong id="enemyRoleText">親</strong></div></div><div id="betPanel" class="bet-panel"><label>賭け金</label><div class="bet-line"><input id="betRange" type="range" min="1" max="5" value="1"><strong id="betValue">1両</strong></div><div class="muted small">現在の上限：<span id="betMaxText">5両</span></div><div id="quickBetButtons" class="quick-bets hidden"><button type="button" data-bet-frac=".25">25%</button><button type="button" data-bet-frac=".5">50%</button><button type="button" data-bet-frac=".75">75%</button><button type="button" data-bet-frac="1">ALL IN</button></div><button id="confirmBetBtn" class="primary">この金額で勝負</button></div><div id="cpuBetPanel" class="bet-panel hidden"><div class="muted">相手が賭け金を決めました。</div><div class="cpu-bet">賭け金 <strong id="cpuBetValue">3両</strong></div><button id="acceptCpuBetBtn" class="primary">勝負を始める</button></div><div id="rollArea" class="hidden"><div class="turn-banner" id="turnBanner">あなたの投擲</div><div class="bowl"><div class="dice-row" id="diceRow"><div class="die">–</div><div class="die">–</div><div class="die">–</div></div></div><div class="result-box"><div id="rollCountText">1投目</div><strong id="currentResultText">骰子を振ってください</strong></div><button id="rollBtn" class="primary big">骰子を振る</button></div><div id="roundResult" class="round-result hidden"></div></div><div class="log-panel card"><h3>勝負記録</h3><div id="battleLog" class="log"></div></div></div></section>
+<section id="summaryScreen" class="screen"><div class="summary card"><div class="kicker">TABLE CLOSED</div><h2 id="summaryTitle">卓を離れた</h2><div id="summaryBody"></div><button id="nextFloorBtn" class="primary big">次の階層へ</button></div></section>
+<section id="gameOverScreen" class="screen"><div class="summary card danger"><div class="kicker">BANKRUPT</div><h2>破産</h2><p>所持金が尽きました。</p><button id="backMenuBtn" class="primary big">メニューへ戻る</button></div></section>
+</main></div><div id="drawerBackdrop" class="drawer-backdrop"></div><aside id="relicDrawer" class="relic-drawer"><div class="drawer-head"><div><div class="kicker">RELICS</div><h2>所有遺物</h2></div><button id="closeRelicDrawer" class="secondary">閉じる</button></div><div id="relicList" class="relic-list"></div></aside><div id="toastStack" class="toast-stack"></div><script>
+const S={money:50,floor:1,roomRerolls:0,table:null,pendingTableKey:null,enemyMoney:50,round:1,playerParent:false,bet:1,playerResult:null,enemyResult:null,roller:null,rollCount:0,startMoney:50,useDiceCount:3,diceInventory:[],selectedDiceIds:[],relics:[],playerFinalDice:[],enemyFinalDice:[],playerFinalRoll:0,enemyFinalRoll:0,relicRoundFlags:{},tableFlags:{},betMaxAtRound:0,shopRerolls:0,shopItems:[],sellMode:'dice',roomFreeUsed:false,shopFreeUsed:false,roomPreviousChoices:null,rewardContext:null,settings:{playerRoll:'manual',speed:'normal'}};
+const RARITIES={COMMON:{cls:'common',label:'COMMON',color:'#f1f1ef'},UNCOMMON:{cls:'uncommon',label:'UNCOMMON',color:'#62c879'},RARE:{cls:'rare',label:'RARE',color:'#5fa7ff'},EPIC:{cls:'epic',label:'EPIC',color:'#b66cff'},BOSS:{cls:'boss',label:'BOSS',color:'#ff5e5e'}};
+function rarityClass(rarity){return (RARITIES[rarity]||RARITIES.COMMON).cls}
+function hasRelic(id){return S.relics.some(r=>r.id===id)}
+let __uidCounter=0;function uid(prefix='id'){__uidCounter+=1;return `${prefix}-${Date.now().toString(36)}-${__uidCounter}`}
+function notifyRelic(id,message){const r=RELICS[id];if(!r)return;const stack=document.querySelector('#toastStack');if(!stack)return;const t=document.createElement('div');t.className='relic-toast';t.style.setProperty('--rarity',(RARITIES[r.rarity]||RARITIES.COMMON).color);t.innerHTML=`<div class="tname">${r.name}</div><div class="tdesc">${message||r.desc}</div>`;stack.appendChild(t);setTimeout(()=>t.remove(),2700)}
+const DICE_TYPES={
+ normal:{name:'通常骰子',faces:[1,2,3,4,5,6],rarity:'COMMON',price:10,desc:'最も素直な六面骰子。'},
+ stable:{name:'安定骰子',faces:[2,3,3,4,4,5],rarity:'COMMON',price:12,desc:'極端な目を捨て、通常役を作りやすくした骰子。'},
+ low:{name:'低目骰子',faces:[1,1,2,2,3,3],rarity:'UNCOMMON',price:17,desc:'低い目に偏る。ピンゾロや低目系の遺物と好相性。'},
+ even:{name:'偶数骰子',faces:[2,2,4,4,6,6],rarity:'UNCOMMON',price:18,desc:'偶数だけが刻まれた骰子。'},
+ odd:{name:'奇数骰子',faces:[1,1,3,3,5,5],rarity:'UNCOMMON',price:17,desc:'奇数だけが刻まれた骰子。'},
+ high:{name:'高目骰子',faces:[4,4,5,5,6,6],rarity:'RARE',price:28,desc:'シゴロと高い通常役を狙いやすい。'},
+ extreme:{name:'極端骰子',faces:[1,1,1,6,6,6],rarity:'RARE',price:27,desc:'ピンゾロか高目か。極端な勝負に寄せた骰子。'},
+ storm:{name:'嵐骰子',faces:[2,2,2,5,5,5],rarity:'EPIC',price:42,desc:'アラシだけを見据えた危険な骰子。'}
+};
+const RELICS={
+ luckycoin:{name:'勝ち癖の小銭',rarity:'COMMON',price:9,tags:['money'],desc:'勝負に勝つたび、追加で1両を得る。'},
+ oyabun:{name:'親分の根付',rarity:'COMMON',price:10,tags:['parent','money'],desc:'親で勝利した時、追加で2両を得る。'},
+ childcoin:{name:'子方の小判',rarity:'COMMON',price:10,tags:['child','money'],desc:'子で勝利した時、追加で2両を得る。'},
+ sixcoin:{name:'六文銭',rarity:'UNCOMMON',price:16,tags:['point','high'],desc:'6の目で勝利した時、追加で4両を得る。'},
+ fourcoin:{name:'四つ葉の銭',rarity:'COMMON',price:10,tags:['point'],desc:'4の目で勝利した時、追加で3両を得る。'},
+ lowpride:{name:'底辺の意地',rarity:'COMMON',price:11,tags:['low','point'],desc:'1または2の目で勝利した時、追加で4両を得る。'},
+ firststrike:{name:'一投の簪',rarity:'COMMON',price:11,tags:['roll'],desc:'1投目で役を成立させて勝つと、追加で2両を得る。'},
+ thirdtruth:{name:'三度目の正直札',rarity:'COMMON',price:12,tags:['roll'],desc:'3投目で役を成立させて勝つと、追加で3両を得る。'},
+ evenpouch:{name:'丁の巾着',rarity:'COMMON',price:11,tags:['even','dice'],desc:'勝利時、役に使った骰子がすべて偶数なら追加で2両。'},
+ oddpouch:{name:'半の巾着',rarity:'COMMON',price:11,tags:['odd','dice'],desc:'勝利時、役に使った骰子がすべて奇数なら追加で2両。'},
+ stormward:{name:'嵐除けの帯',rarity:'UNCOMMON',price:17,tags:['arashi'],desc:'アラシで勝利した時、追加で3両を得る。'},
+ shigorobonus:{name:'四五六の扇',rarity:'UNCOMMON',price:18,tags:['shigoro','high'],desc:'シゴロで勝利した時、追加で4両を得る。'},
+ parentpipe:{name:'胴元の煙管',rarity:'UNCOMMON',price:19,tags:['parent','point'],desc:'親で通常の目を出して勝った時、その勝負の配当倍率+1。'},
+ childstake:{name:'鉄火札',rarity:'UNCOMMON',price:17,tags:['child','bet'],desc:'子の時、最大賭け金+2両。'},
+ maxbetbonus:{name:'張り詰めた財布',rarity:'UNCOMMON',price:18,tags:['bet','money'],desc:'子で賭け上限まで張って勝利すると、追加で4両を得る。'},
+ moddedeye:{name:'細工師の片眼鏡',rarity:'UNCOMMON',price:18,tags:['dice'],desc:'通常骰子以外を1個以上使って勝つと、追加で2両を得る。'},
+ variety:{name:'寄せ集めの紐',rarity:'UNCOMMON',price:19,tags:['dice'],desc:'使用骰子がすべて異なる種類なら、勝利時に追加で3両。'},
+ matching:{name:'揃いの骰子袋',rarity:'UNCOMMON',price:19,tags:['dice'],desc:'使用骰子がすべて同じ種類なら、勝利時に追加で3両。'},
+ hifumiguard:{name:'一二三の護符',rarity:'UNCOMMON',price:19,tags:['hifumi','defense'],desc:'自分がヒフミで負けた時、2倍払いを1倍払いにする。'},
+ pininsurance:{name:'五倍避けの御守',rarity:'RARE',price:25,tags:['defense','pin'],desc:'相手のピンゾロで負けた時、5倍払いを3倍払いに軽減する。'},
+ stormpipe:{name:'嵐呼びの煙管',rarity:'RARE',price:26,tags:['arashi'],desc:'自分がアラシで勝利した時、配当倍率+1。'},
+ shigorotag:{name:'シゴロ札',rarity:'RARE',price:25,tags:['shigoro'],desc:'自分がシゴロで勝利した時、配当倍率+1。'},
+ tripletruth:{name:'三投必中の御札',rarity:'RARE',price:27,tags:['roll'],desc:'3投目に成立した役で勝利した時、配当倍率+1。'},
+ boldwallet:{name:'強欲の革財布',rarity:'RARE',price:28,tags:['money','bet'],desc:'勝利時の移動額+25%。ただし敗北時の支払いも+25%。'},
+ oneescape:{name:'往生際の悪い賽',rarity:'RARE',price:29,tags:['low','roll'],desc:'1の目が成立した時、1勝負に1度だけ無視して次の投擲へ進める。'},
+ pinhunter:{name:'一点赤の髪飾り',rarity:'RARE',price:30,tags:['pin'],desc:'ピンゾロで勝利した時、配当倍率+2。'},
+ greedcup:{name:'大勝負の盃',rarity:'EPIC',price:40,tags:['arashi','shigoro','pin'],desc:'ピンゾロ・アラシ・シゴロで勝利した時、配当倍率+1。'},
+ reversetalisman:{name:'逆賽の護符',rarity:'EPIC',price:43,tags:['hifumi'],desc:'自分のヒフミを「シゴロより強く、アラシより弱い特殊役」として扱う。勝利時は2倍配当。'},
+ lastcoin:{name:'最後の一文銭',rarity:'EPIC',price:42,tags:['defense','money'],desc:'1卓につき1度、支払いで破産する時に所持金1両で踏みとどまる。'},
+ fourthbowl:{name:'四ツ目の骰子壺',rarity:'BOSS',price:null,tags:['extra','dice'],desc:'使用可能骰子数+1。獲得時、通常骰子を1個得る。'},
+ bossstake:{name:'鉄火の掛札',rarity:'BOSS',price:null,tags:['child','bet'],desc:'子の時、最大賭け金が1.5倍になる。'},
+ laststand:{name:'土壇場の一文銭',rarity:'BOSS',price:null,tags:['money'],desc:'所持金が10両以下の時、勝利時の配当倍率+1。'},
+ fourthroll:{name:'四度目の正直',rarity:'BOSS',price:null,tags:['roll'],desc:'3投目が目なしなら、もう一度だけ4投目を行える。'},
+ sevenpin:{name:'七福の一賽',rarity:'BOSS',price:null,tags:['pin'],desc:'ピンゾロの基本配当を5倍から7倍にする。'},
+ parenttie:{name:'親分の座布団',rarity:'BOSS',price:null,tags:['parent'],desc:'親として同値で勝った時、配当倍率+1。'},
+ victorygift:{name:'勝ち抜けの祝儀袋',rarity:'BOSS',price:null,tags:['money'],desc:'ボス戦を突破した時、その時点の所持金が1.5倍になる。'},
+ shopfree:{name:'上客の札',rarity:'BOSS',price:null,tags:['shop'],desc:'各ショップで最初の商品リロールが無料になる。'},
+ roomfree:{name:'抜け道の地図',rarity:'BOSS',price:null,tags:['route'],desc:'各階層で最初の部屋リロールが無料。無料更新時は更新前の候補へ一度戻せる。'}
+};
+function makeInitialDice(){return [1,2,3].map(i=>({id:'normal-'+i,type:'normal'}))}
+const SPEEDS={slow:{enemyStart:1200,between:1400,normalHold:900,specialHold:1500,tick:70,ticks:15},normal:{enemyStart:850,between:1050,normalHold:700,specialHold:1200,tick:55,ticks:12},fast:{enemyStart:350,between:420,normalHold:300,specialHold:650,tick:32,ticks:9}};
+function timing(){return SPEEDS[S.settings.speed]||SPEEDS.normal}
+function loadSettings(){try{const x=JSON.parse(localStorage.getItem('sainome-settings')||'{}');if(x.playerRoll)S.settings.playerRoll=x.playerRoll;if(x.speed)S.settings.speed=x.speed}catch(e){}const a=document.querySelector('#playerRollMode'),b=document.querySelector('#speedMode');if(a)a.value=S.settings.playerRoll;if(b)b.value=S.settings.speed}
+function saveSettings(){localStorage.setItem('sainome-settings',JSON.stringify(S.settings))}
+
+const $=s=>document.querySelector(s);const screens=[...document.querySelectorAll('.screen')];
+$('#playerRollMode').onchange=e=>{S.settings.playerRoll=e.target.value;saveSettings()};$('#speedMode').onchange=e=>{S.settings.speed=e.target.value;saveSettings()};
+function show(id){screens.forEach(s=>s.classList.toggle('active',s.id===id));$('#runHud').classList.toggle('hidden',id==='menuScreen');hud()}
+function hud(){$('#floorText').textContent=`${S.floor}F`;$('#moneyText').textContent=`${Math.max(0,S.money)}両`;$('#relicCountText').textContent=S.relics.length}
+function log(t){const e=document.createElement('div');e.className='log-entry';e.textContent=t;$('#battleLog').prepend(e)}
+const ROOMS={
+normal:{name:'通常卓',k:'NORMAL TABLE',desc:'標準的な卓。6勝負で終了。',meta:'最大賭け金 5両',maxBet:5,enemyMoney:50},
+low:{name:'低配当卓',k:'LOW STAKES',desc:'安全寄りの卓。大勝ちはしにくいが、大負けもしにくい。',meta:'最大賭け金 3両',maxBet:3,enemyMoney:40},
+high:{name:'高配当卓',k:'HIGH STAKES',desc:'高額勝負を受ける卓。特殊役の直撃は致命傷。',meta:'最大賭け金 10両',maxBet:10,enemyMoney:70},
+stipend:{name:'支度場',k:'STAKE FUND',desc:'深層へ向かう博徒へ、わずかな支度金が渡される。',meta:'所持金 +5両',stipend:5},
+shop:{name:'地下商店',k:'SHOP',desc:'遺物や改造骰子を買える。買い物に使う金も、もちろん命だ。',meta:'遺物3 / 骰子2',shop:true},
+boss5:{name:'鉄火の銀次',k:'MID BOSS — 5F',desc:'基本を極めた鉄火場の博徒。五つの強力な遺物を携えて待つ。',meta:'50両 / 青天井 / 破産勝負',boss:true,bossId:'ginji',enemyMoney:50,enemyDiceCount:3},
+boss10:{name:'四ツ目の玄',k:'BOSS — 10F',desc:'遺物は持たない。ただし、骰子を四つ振る。',meta:'100両 / 4骰子 / 青天井 / 破産勝負',boss:true,bossId:'gen',enemyMoney:100,enemyDiceCount:4}
+};
+
+let currentRooms=[];
+function genRooms(){const ks=['normal','low','high','stipend','shop'],a=[];while(a.length<3)a.push(ks[Math.floor(Math.random()*ks.length)]);if(a.every(x=>x===a[0]))a[2]=ks.find(x=>x!==a[0]);return a}
+function renderFloor(){
+  S.roomRerolls=0;S.roomFreeUsed=false;S.roomPreviousChoices=null;
+  $('#floorHeading').textContent=`第${S.floor}階層`;
+  if(S.floor===5){renderRooms(['boss5']);}
+  else if(S.floor===10){renderRooms(['boss10']);}
+  else{renderRooms(genRooms());}
+  rerollState();show('floorScreen')
+}
+function renderRooms(a){
+  currentRooms=a;const w=$('#roomChoices');w.innerHTML='';
+  a.forEach(key=>{const r=ROOMS[key],d=document.createElement('div');d.className='room card'+(r.boss?' boss-room':'');d.dataset.roomKey=key;d.innerHTML=`<div class="kicker">${r.k}</div><h3>${r.name}</h3><p>${r.desc}</p><div class="meta">${r.meta}</div>${r.boss?'<div class="boss-note">ボス戦は賭け金上限なし。どちらかが破産するまで終了しません。</div>':''}<button type="button" class="primary room-enter-btn" data-room-key="${key}">${r.boss?'挑戦する':'ここへ進む'}</button>`;w.appendChild(d)});
+  if(S.roomPreviousChoices){
+    const back=document.createElement('button');back.className='secondary';back.textContent='無料更新前の候補へ戻す';back.onclick=()=>{const old=S.roomPreviousChoices;S.roomPreviousChoices=null;renderRooms(old);rerollState()};w.appendChild(back)
+  }
+}
+function rerollState(){
+  const b=$('#roomRerollBtn');
+  if(S.floor===5||S.floor===10){b.disabled=true;$('#roomRerollCost').textContent='ボス階';return}
+  if(S.roomRerolls>=3){b.disabled=true;$('#roomRerollCost').textContent='上限';return}
+  const free=hasRelic('roomfree')&&!S.roomFreeUsed;
+  const c=free?0:[5,10,20][S.roomRerolls];
+  $('#roomRerollCost').textContent=free?'無料':`${c}両`;b.disabled=!free&&S.money<=c
+}
+$('#roomRerollBtn').onclick=()=>{
+  if(S.floor===5||S.floor===10||S.roomRerolls>=3)return;
+  const free=hasRelic('roomfree')&&!S.roomFreeUsed;
+  const cost=free?0:[5,10,20][S.roomRerolls];
+  if(!free&&S.money<=cost)return;
+  if(free){S.roomFreeUsed=true;S.roomPreviousChoices=[...currentRooms];notifyRelic('roomfree','この階層の最初の部屋更新が無料')}
+  else S.money-=cost;
+  S.roomRerolls++;
+  let n,t=0;do{n=genRooms();t++}while(n.join('|')===currentRooms.join('|')&&t<30);
+  renderRooms(n);rerollState();hud()
+};
+$('#roomChoices').addEventListener('click',e=>{const b=e.target.closest('.room-enter-btn');if(!b)return;e.preventDefault();const k=b.dataset.roomKey;if(k&&ROOMS[k])enterRoom(k)});
+function enterRoom(k){
+  if(k==='stipend'){S.money+=ROOMS[k].stipend;$('#summaryTitle').textContent='支度金を受け取った';$('#summaryBody').innerHTML=`<div class="summary-stat">+${ROOMS[k].stipend}両</div><p class="muted">現在 ${S.money}両</p>`;show('summaryScreen');return}
+  if(k==='shop'){openShop();return}
+  openLoadout(k)
+}
+
+function renderRelicDrawer(){const box=$('#relicList');if(!S.relics.length){box.innerHTML='<div class="empty-note">まだ遺物を持っていません。</div>';return}box.innerHTML=S.relics.map(o=>{const r=RELICS[o.id];return `<div class="relic-item ${rarityClass(r.rarity)}"><div class="rarity-badge"><span class="rarity-dot"></span>${r.rarity}</div><h4>${r.name}</h4><p>${r.desc}</p></div>`}).join('')}
+function openRelics(){renderRelicDrawer();$('#drawerBackdrop').classList.add('open');$('#relicDrawer').classList.add('open')}
+function closeRelics(){$('#drawerBackdrop').classList.remove('open');$('#relicDrawer').classList.remove('open')}
+$('#relicBtn').onclick=openRelics;$('#closeRelicDrawer').onclick=closeRelics;$('#drawerBackdrop').onclick=closeRelics;
+function relicPool(){return Object.keys(RELICS).filter(id=>RELICS[id].rarity!=='BOSS'&&!hasRelic(id))}
+function buildTags(){const tags=new Set();S.relics.forEach(o=>(RELICS[o.id]?.tags||[]).forEach(t=>tags.add(t)));S.diceInventory.forEach(d=>{if(d.type==='high')tags.add('high');if(d.type==='low')tags.add('low');if(d.type==='even')tags.add('even');if(d.type==='odd')tags.add('odd');if(d.type!=='normal')tags.add('dice')});return tags}
+function dicePool(){return Object.keys(DICE_TYPES).filter(id=>id!=='normal')}
+function weightedPick(pool,kind){const weights={COMMON:55,UNCOMMON:30,RARE:12,EPIC:3};const tags=buildTags();let arr=[];pool.forEach(id=>{const def=kind==='relic'?RELICS[id]:DICE_TYPES[id];let n=weights[def.rarity]||1;if(kind==='relic'&&(def.tags||[]).some(t=>tags.has(t)))n=Math.round(n*1.65);for(let i=0;i<n;i++)arr.push(id)});return arr.length?arr[Math.floor(Math.random()*arr.length)]:pool[Math.floor(Math.random()*pool.length)]}
+function makeShopItem(kind){const pool=kind==='relic'?relicPool():dicePool();if(!pool.length)return null;const key=weightedPick(pool,kind);return{uid:uid('shop'),kind,key,sold:false}}
+function openShop(){S.shopRerolls=0;S.shopFreeUsed=false;S.shopItems=[makeShopItem('relic'),makeShopItem('relic'),makeShopItem('relic'),makeShopItem('dice'),makeShopItem('dice')];S.sellMode='dice';renderShop();renderSell();show('shopScreen')}
+function itemDef(it){return it.kind==='relic'?RELICS[it.key]:DICE_TYPES[it.key]}
+function renderShop(){const grid=$('#shopGrid');grid.innerHTML='';S.shopItems.forEach((it,i)=>{if(!it)return;const d=itemDef(it),r=d.rarity,card=document.createElement('div');card.className=`shop-card card rarity-frame ${rarityClass(r)}${it.sold?' sold':''}`;const faces=it.kind==='dice'?`<div class="faces large">${d.faces.join(' ・ ')}</div>`:'';card.innerHTML=`<div class="rarity-badge"><span class="rarity-dot"></span>${r}</div><div class="kicker" style="margin-top:8px">${it.kind==='relic'?'RELIC':'DICE'}</div><h3>${d.name}</h3>${faces}<p>${d.desc}</p><div class="shop-price">${d.price}両</div><div class="shop-actions"><button class="primary buy">購入</button><button class="secondary reroll">この枠をリロール</button></div>`;if(!it.sold){card.querySelector('.buy').disabled=S.money<=d.price||(it.kind==='dice'&&S.diceInventory.length>=10)||(it.kind==='relic'&&hasRelic(it.key));card.querySelector('.buy').onclick=()=>buyShop(i);const free=hasRelic('shopfree')&&!S.shopFreeUsed;const cost=free?0:([2,4,8][S.shopRerolls]??999);card.querySelector('.reroll').disabled=S.shopRerolls>=3||(!free&&S.money<=cost);card.querySelector('.reroll').textContent=S.shopRerolls>=3?'リロール上限':`この枠をリロール（${free?'無料':cost+'両'}）`;card.querySelector('.reroll').onclick=()=>rerollShop(i)}grid.appendChild(card)});$('#shopRerollCount').textContent=`${S.shopRerolls} / 3`;$('#shopNextRerollCost').textContent=S.shopRerolls>=3?'上限':(hasRelic('shopfree')&&!S.shopFreeUsed?'無料':`${[2,4,8][S.shopRerolls]}両`);hud()}
+function buyShop(i){const it=S.shopItems[i],d=itemDef(it);if(!it||it.sold||S.money<=d.price)return;if(it.kind==='dice'&&S.diceInventory.length>=10)return;if(it.kind==='relic'&&hasRelic(it.key))return;S.money-=d.price;if(it.kind==='dice')S.diceInventory.push({id:uid(it.key),type:it.key});else{S.relics.push({id:it.key});notifyRelic(it.key,'遺物を手に入れた。')}it.sold=true;renderShop();renderSell();renderRelicDrawer()}
+function rerollShop(i){if(S.shopRerolls>=3)return;const free=hasRelic('shopfree')&&!S.shopFreeUsed;const cost=free?0:[2,4,8][S.shopRerolls];if(!free&&S.money<=cost)return;const kind=S.shopItems[i].kind;if(free){S.shopFreeUsed=true;notifyRelic('shopfree','この店の最初の商品更新が無料')}else S.money-=cost;S.shopRerolls++;S.shopItems[i]=makeShopItem(kind);renderShop()}
+function renderSell(){const box=$('#sellGrid');if(S.sellMode==='dice'){box.innerHTML=S.diceInventory.map(d=>{const t=DICE_TYPES[d.type],sell=Math.max(1,Math.floor(t.price*.4));return `<div class="sell-card"><div class="rarity-label" style="color:${RARITIES[t.rarity].color}">${t.rarity}</div><h4>${t.name}</h4><div class="muted small">${t.faces.join(' ・ ')}</div><button data-dice="${d.id}" ${S.diceInventory.length<=3?'disabled':''}>${sell}両で売却</button></div>`}).join('')||'<div class="empty-note">骰子がありません。</div>';box.querySelectorAll('[data-dice]').forEach(b=>b.onclick=()=>sellDice(b.dataset.dice))}else{box.innerHTML=S.relics.map(o=>{const r=RELICS[o.id],sell=r.rarity==='BOSS'?null:Math.max(1,Math.floor(r.price*.4));return `<div class="sell-card rarity-frame ${rarityClass(r.rarity)}"><div class="rarity-badge"><span class="rarity-dot"></span>${r.rarity}</div><h4>${r.name}</h4><div class="muted small">${r.desc}</div><button data-relic="${o.id}" ${sell===null?'disabled':''}>${sell===null?'売却不可':sell+'両で売却'}</button></div>`}).join('')||'<div class="empty-note">売れる遺物がありません。</div>';box.querySelectorAll('[data-relic]').forEach(b=>b.onclick=()=>sellRelic(b.dataset.relic))}}
+function sellDice(id){if(S.diceInventory.length<=3)return;const idx=S.diceInventory.findIndex(x=>x.id===id);if(idx<0)return;const d=S.diceInventory[idx],t=DICE_TYPES[d.type];S.money+=Math.max(1,Math.floor(t.price*.4));S.diceInventory.splice(idx,1);S.selectedDiceIds=S.selectedDiceIds.filter(x=>x!==id);renderSell();renderShop();hud()}
+function sellRelic(id){const idx=S.relics.findIndex(x=>x.id===id);if(idx<0)return;const r=RELICS[id];if(r.rarity==='BOSS')return;S.money+=Math.max(1,Math.floor(r.price*.4));S.relics.splice(idx,1);renderSell();renderShop();renderRelicDrawer();hud()}
+$('#showSellDice').onclick=()=>{S.sellMode='dice';renderSell()};$('#showSellRelics').onclick=()=>{S.sellMode='relic';renderSell()};$('#leaveShopBtn').onclick=()=>{$('#summaryTitle').textContent='地下商店を後にした';$('#summaryBody').innerHTML=`<p class="muted">現在の所持金 ${S.money}両</p><p>骰子 ${S.diceInventory.length} / 10　・　遺物 ${S.relics.length}</p>`;show('summaryScreen')};
+
+function openLoadout(k){S.pendingTableKey=k;if(!S.diceInventory.length)S.diceInventory=makeInitialDice();if(!S.selectedDiceIds.length)S.selectedDiceIds=S.diceInventory.slice(0,S.useDiceCount).map(d=>d.id);renderLoadout();show('loadoutScreen')}
+function renderLoadout(){
+  const inv=$('#diceInventory');inv.innerHTML='';
+  S.selectedDiceIds=S.selectedDiceIds.filter(id=>S.diceInventory.some(d=>d.id===id)).slice(0,S.useDiceCount);
+  S.diceInventory.forEach(d=>{const t=DICE_TYPES[d.type];const sel=S.selectedDiceIds.includes(d.id);const card=document.createElement('div');card.className=`dice-card rarity-frame ${rarityClass(t.rarity)}`+(sel?' selected':'');card.innerHTML=`<div class="rarity-label">${t.rarity}</div><h4>${t.name}</h4><div class="faces">${t.faces.join(' · ')}</div><button class="${sel?'secondary':'primary'}">${sel?'選択中':'使用する'}</button>`;card.querySelector('button').onclick=()=>toggleDice(d.id);inv.appendChild(card)});
+  $('#useDiceCountText').textContent=`最大${S.useDiceCount}個`;
+  $('#selectedDiceCount').textContent=`${S.selectedDiceIds.length} / 最大${S.useDiceCount}`;
+  const slots=$('#loadoutSlots');slots.innerHTML='';
+  for(let i=0;i<S.useDiceCount;i++){const id=S.selectedDiceIds[i],d=S.diceInventory.find(x=>x.id===id),t=d?DICE_TYPES[d.type]:null;const e=document.createElement('div');e.className='loadout-slot';e.textContent=t?t.name:'未選択';slots.appendChild(e)}
+  $('#startTableBtn').disabled=S.selectedDiceIds.length<3||S.selectedDiceIds.length>S.useDiceCount
+}
+function toggleDice(id){const i=S.selectedDiceIds.indexOf(id);if(i>=0){S.selectedDiceIds.splice(i,1)}else if(S.selectedDiceIds.length<S.useDiceCount){S.selectedDiceIds.push(id)}renderLoadout()}
+$('#startTableBtn').onclick=()=>startTable(S.pendingTableKey);
+function showBossIntro(table){
+  const f=document.createElement('div');f.className='boss-intro';
+  const sub=table.bossId==='ginji'?'強力な遺物を携えた、最初の壁。':'何も持たない。ただ、骰子が一つ多い。';
+  f.innerHTML=`<div class="boss-intro-inner"><div class="boss-kicker">${table.k}</div><div class="boss-name">${table.name}</div><div class="boss-desc">${sub}</div></div>`;
+  document.body.appendChild(f);setTimeout(()=>f.remove(),1500)
+}
+function startTable(k){
+  S.table=ROOMS[k];S.enemyMoney=S.table.enemyMoney;S.round=1;S.playerParent=false;S.startMoney=S.money;S.tableFlags={};$('#battleLog').innerHTML='';$('#tableName').textContent=S.table.name;$('#tableTypeKicker').textContent=S.table.k;show('tableScreen');
+  if(S.table.boss){showBossIntro(S.table);setTimeout(setupRound,650)}else setupRound()
+}
+function battleHud(){
+  $('#enemyMoneyText').textContent=`${Math.max(0,S.enemyMoney)}両`;
+  $('#roundText').textContent=S.table?.boss?`${S.round} / ∞`:`${S.round} / 6`;
+  $('#playerRoleText').textContent=S.playerParent?'親':'子';$('#enemyRoleText').textContent=S.playerParent?'子':'親';hud()
+}
+function bossAiBet(){
+  const boss=S.table.bossId, em=Math.max(1,S.enemyMoney), pm=Math.max(1,S.money);
+  if(boss==='ginji'){
+    // 銀次は通常10両まで。一定確率で《鉄火の掛札》が発動した時だけ15両まで。
+    let cap=10;
+    const proc=Math.random()<0.32;
+    if(proc){
+      cap=15;
+      notifyEnemyRelic('bossstake','最大賭け金が10両 → 15両');
+      log('銀次《鉄火の掛札》：この勝負の最大賭け金15両');
+    }
+    // 毎回上限まで張るのではなく、やや攻撃的な範囲で選ぶ。
+    const upper=Math.max(1,Math.min(cap,em,pm));
+    const lower=Math.max(1,Math.min(upper,Math.ceil(upper*.35)));
+    let bet=Math.floor(lower+Math.random()*(upper-lower+1));
+    // 瀕死時は少し大胆になるが、上限そのものは越えない。
+    if(em<=10 && Math.random()<0.45) bet=upper;
+    return Math.max(1,Math.min(bet,upper));
+  }
+  // 玄は冷静に所持金割合で張る。
+  let lo=.20,hi=.30;
+  if(em>pm*1.35){lo=.15;hi=.25}else if(em<pm){lo=.25;hi=.40}
+  let cap=Math.max(1,Math.floor(em*(lo+Math.random()*(hi-lo))));
+  if(pm<=cap&&Math.random()<.45)cap=pm;
+  return Math.max(1,Math.min(cap,em,pm))
+}
+function setupRound(){
+  S.playerResult=S.enemyResult=null;S.playerFinalDice=[];S.enemyFinalDice=[];S.playerFinalRoll=0;S.enemyFinalRoll=0;S.relicRoundFlags={};S.rollCount=0;
+  $('#rollArea').classList.add('hidden');$('#roundResult').classList.add('hidden');$('#betPanel').classList.add('hidden');$('#cpuBetPanel').classList.add('hidden');
+  $('#quickBetButtons').classList.add('hidden');battleHud();
+  if(S.playerParent){
+    if(S.table.boss)S.bet=bossAiBet();
+    else{const m=Math.min(S.table.maxBet,S.enemyMoney,S.money);S.bet=Math.max(1,Math.min(m,Math.ceil(m*(.35+Math.random()*.6))))}
+    $('#cpuBetValue').textContent=`${S.bet}両`;$('#cpuBetPanel').classList.remove('hidden');log(`第${S.round}勝負：あなたが親。相手が${S.bet}両を賭ける。`)
+  }else{
+    let m;
+    if(S.table.boss){
+      m=Math.max(1,S.money);$('#quickBetButtons').classList.remove('hidden')
+    }else{
+      let baseMax=S.table.maxBet;if(hasRelic('childstake')){baseMax+=2;notifyRelic('childstake','子の最大賭け金 +2両')}if(hasRelic('bossstake')){baseMax=Math.ceil(baseMax*1.5);notifyRelic('bossstake','子の最大賭け金 ×1.5')}
+      m=Math.max(1,Math.min(baseMax,S.money,S.enemyMoney))
+    }
+    S.betMaxAtRound=m;$('#betRange').max=m;$('#betRange').value=1;$('#betValue').textContent='1両';$('#betMaxText').textContent=S.table.boss?`${m}両（青天井）`:`${m}両`;$('#betPanel').classList.remove('hidden');log(`第${S.round}勝負：あなたが子。賭け金を決める。`)
+  }
+}
+$('#betRange').oninput=e=>$('#betValue').textContent=`${e.target.value}両`;document.querySelectorAll('[data-bet-frac]').forEach(b=>b.onclick=()=>{const f=Number(b.dataset.betFrac);const m=Number($('#betRange').max);const v=Math.max(1,Math.floor(m*f));$('#betRange').value=v;$('#betValue').textContent=`${v}両`;});$('#confirmBetBtn').onclick=()=>{S.bet=Number($('#betRange').value);$('#betPanel').classList.add('hidden');beginRolling()};$('#acceptCpuBetBtn').onclick=()=>{$('#cpuBetPanel').classList.add('hidden');beginRolling()};
+let autoRollTimer=null;
+function beginRolling(){S.roller=S.playerParent?'enemy':'player';S.rollCount=0;$('#rollArea').classList.remove('hidden');resetDice();setTurn();if(S.roller==='enemy')scheduleEnemyRoll(timing().enemyStart);else if(S.settings.playerRoll==='auto')schedulePlayerRoll(timing().enemyStart)}
+function activeDiceCount(){return S.roller==='enemy'?(S.table?.enemyDiceCount||3):S.selectedDiceIds.length}
+function resetDice(){$('#diceRow').innerHTML=Array.from({length:activeDiceCount()},()=>'<div class="die">–</div>').join('');$('#currentResultText').className='';$('#currentResultText').textContent=S.roller==='enemy'?'相手が骰子を手に取った……':'骰子を振ってください';$('#rollCountText').textContent='1投目'}
+function setTurn(){const p=S.roller==='player';$('#turnBanner').textContent=p?'あなたの投擲':'相手の投擲';$('#rollBtn').textContent='骰子を振る';const manual=p&&S.settings.playerRoll==='manual';$('#rollBtn').classList.toggle('hidden',!manual);if(!p){$('#currentResultText').className='';$('#currentResultText').textContent='相手が骰子を手に取った……'}else if(S.settings.playerRoll==='auto'){$('#currentResultText').className='';$('#currentResultText').textContent='骰子を構えた……'}}
+function scheduleEnemyRoll(delay=timing().enemyStart){clearTimeout(autoRollTimer);$('#rollBtn').classList.add('hidden');autoRollTimer=setTimeout(()=>{if(S.roller==='enemy')performRoll()},delay)}
+function schedulePlayerRoll(delay=timing().enemyStart){clearTimeout(autoRollTimer);$('#rollBtn').classList.add('hidden');autoRollTimer=setTimeout(()=>{if(S.roller==='player'&&S.settings.playerRoll==='auto')performRoll()},delay)}
+function rollCurrent(){
+  if(S.roller==='enemy')return Array.from({length:S.table?.enemyDiceCount||3},()=>1+Math.floor(Math.random()*6));
+  return S.selectedDiceIds.map(id=>{const d=S.diceInventory.find(x=>x.id===id),faces=DICE_TYPES[d?.type||'normal'].faces;return faces[Math.floor(Math.random()*faces.length)]})
+}
+function evalTriple(d){const[a,b,c]=[...d].sort((x,y)=>x-y);if(a===1&&b===1&&c===1)return{id:'pin',name:'ピンゾロ',rank:100,mult:5};if(a===b&&b===c)return{id:'ara',name:`${a}アラシ`,rank:80+a,mult:3};if(a===4&&b===5&&c===6)return{id:'456',name:'シゴロ',rank:70,mult:2};if(a===1&&b===2&&c===3)return{id:'123',name:'ヒフミ',rank:-10,mult:2};if(a===b)return{id:'point',name:`${c}の目`,rank:10+c,mult:1};if(b===c)return{id:'point',name:`${a}の目`,rank:10+a,mult:1};return{id:'none',name:'目なし',rank:0,mult:1}}
+function evalBest(d){
+  if(d.length<=3)return{result:evalTriple(d.slice(0,3)),used:d.slice(0,3)};
+  let best=null;
+  for(let i=0;i<d.length-2;i++)for(let j=i+1;j<d.length-1;j++)for(let k=j+1;k<d.length;k++){
+    const used=[d[i],d[j],d[k]],r=evalTriple(used);
+    if(!best||r.rank>best.result.rank||(r.rank===best.result.rank&&r.mult>best.result.mult))best={result:r,used}
+  }
+  return best
+}
+function showSpecial(r){if(!['pin','ara','456','123'].includes(r.id))return;const f=document.createElement('div');f.className='special-flash'+(r.id==='123'?' bad':'');f.innerHTML=`<div class="flash-word">${r.name}</div>`;document.body.appendChild(f);setTimeout(()=>f.remove(),timing().specialHold)}
+function animateRoll(finalDice,done){const diceEls=[...$('#diceRow').children];diceEls.forEach(e=>e.classList.add('rolling'));let ticks=0;const timer=setInterval(()=>{ticks++;diceEls.forEach(e=>e.textContent=1+Math.floor(Math.random()*6));if(ticks>=timing().ticks){clearInterval(timer);diceEls.forEach((e,i)=>{e.classList.remove('rolling');e.textContent=finalDice[i]});done()}},timing().tick)}
+$('#rollBtn').onclick=()=>{if(S.roller==='player')performRoll()};
+function performRoll(){
+  clearTimeout(autoRollTimer);S.rollCount++;
+  const d=rollCurrent(),out=evalBest(d),r=out.result,used=out.used,isPlayer=S.roller==='player';
+  $('#rollBtn').disabled=true;$('#currentResultText').className='';$('#currentResultText').textContent=isPlayer?'転がっている……':'相手が骰子を放った……';
+  animateRoll(d,()=>{
+    $('#rollCountText').textContent=`${S.rollCount}投目`;const resultEl=$('#currentResultText');resultEl.textContent=r.name;resultEl.className=r.id==='123'?'bad-special':(['pin','ara','456'].includes(r.id)?'special':'');showSpecial(r);
+    log(`${isPlayer?'あなた':'相手'} ${S.rollCount}投目：[${d.join('・')}]${d.length>3?` → 採用[${used.join('・')}]`:''} → ${r.name}`);
+    if(isPlayer&&r.id==='point'&&r.name==='1の目'&&hasRelic('oneescape')&&!S.relicRoundFlags.oneescape&&S.rollCount<3){
+      S.relicRoundFlags.oneescape=true;notifyRelic('oneescape','1の目を拒否して再投擲');$('#currentResultText').textContent='1の目を捨てた……もう一度';$('#rollBtn').disabled=false;if(S.settings.playerRoll==='auto')schedulePlayerRoll(timing().between);return
+    }
+    const canFourth = r.id==='none'&&S.rollCount===3&&((isPlayer&&hasRelic('fourthroll'))||(!isPlayer&&S.table?.bossId==='ginji'));
+    if(canFourth){
+      if(isPlayer)notifyRelic('fourthroll','3投目が目なし。4投目へ');
+      else if(S.table?.bossId==='ginji')notifyEnemyRelic('fourthroll','3投目が目なし。4投目へ');
+      $('#currentResultText').textContent='目なし……四度目へ';
+      if(isPlayer){$('#rollBtn').disabled=false;if(S.settings.playerRoll==='auto')schedulePlayerRoll(timing().between)}else scheduleEnemyRoll(timing().between);
+      return
+    }
+    if(r.id!=='none'||S.rollCount>=4||(S.rollCount>=3&&!canFourth)){
+      if(isPlayer){S.playerResult=r;S.playerFinalDice=[...used];S.playerFinalRoll=S.rollCount}else{S.enemyResult=r;S.enemyFinalDice=[...used];S.enemyFinalRoll=S.rollCount}
+      setTimeout(nextRoller,['pin','ara','456','123'].includes(r.id)?timing().specialHold:timing().normalHold)
+    }else if(isPlayer){
+      $('#rollBtn').disabled=false;if(S.settings.playerRoll==='auto')schedulePlayerRoll(timing().between)
+    }else{$('#currentResultText').textContent='目なし……もう一度';scheduleEnemyRoll(timing().between)}
+  })
+}
+function nextRoller(){
+  $('#rollBtn').disabled=false;
+  const firstPlayer=!S.playerParent;
+  if((firstPlayer&&S.roller==='player')||(!firstPlayer&&S.roller==='enemy')){
+    S.roller=S.roller==='player'?'enemy':'player';
+    S.rollCount=0;
+    resetDice();
+    setTurn();
+    if(S.roller==='enemy')scheduleEnemyRoll(timing().enemyStart);else if(S.settings.playerRoll==='auto')schedulePlayerRoll(timing().enemyStart);
+    return;
+  }
+  resolveRound();
+}
+function compare(p,e){let pr=p.rank,er=e.rank;if(p.id==='123'&&hasRelic('reversetalisman')){pr=75;notifyRelic('reversetalisman','ヒフミを特殊役へ反転')}if(p.id==='123'&&!hasRelic('reversetalisman')&&e.id!=='123')return'enemy';if(e.id==='123'&&p.id!=='123')return'player';if(pr>er)return'player';if(er>pr)return'enemy';return S.playerParent?'player':'enemy'}
+function resolveRound(){
+  const w=compare(S.playerResult,S.enemyResult),lose=w==='player'?S.enemyResult:S.playerResult,win=w==='player'?S.playerResult:S.enemyResult;
+  const bothHifumi=S.playerResult.id==='123'&&S.enemyResult.id==='123'&&!hasRelic('reversetalisman');
+  const losingHifumi=lose.id==='123'&&!(w==='player'&&S.playerResult.id==='123'&&hasRelic('reversetalisman'));
+  let winMult=bothHifumi?1:win.mult;
+  let hifumiFactor=losingHifumi?2:1;
+  if(w==='player'&&S.playerResult.id==='123'&&hasRelic('reversetalisman')){winMult=2;hifumiFactor=1}
+  if(w==='enemy'&&S.playerResult.id==='123'&&hasRelic('hifumiguard')){hifumiFactor=1;notifyRelic('hifumiguard','ヒフミ側の2倍払いを1倍に軽減')}
+  if(w==='enemy'&&S.enemyResult.id==='pin'&&hasRelic('pininsurance')){winMult=Math.min(winMult,3);notifyRelic('pininsurance','相手ピンゾロの5倍を3倍に軽減')}
+  let mult=winMult*hifumiFactor;
+  const exactTie=S.playerResult.rank===S.enemyResult.rank&&S.playerResult.id===S.enemyResult.id&&S.playerResult.name===S.enemyResult.name;
+  if(w==='enemy'&&S.table?.bossId==='ginji'){
+    if(S.enemyResult.id==='pin'&&hifumiFactor===1){mult=Math.max(mult,7);notifyEnemyRelic('sevenpin','ピンゾロの基本配当を7倍に変更')}
+    else if(S.enemyResult.id==='pin'&&hifumiFactor>1){mult=7*hifumiFactor;notifyEnemyRelic('sevenpin','ピンゾロ7倍 × ヒフミ倍率')}
+    if(S.enemyMoney<=10){mult+=1;notifyEnemyRelic('laststand','所持金10両以下：配当倍率 +1');log('銀次《土壇場の一文銭》：配当倍率 +1')}
+    if(!S.playerParent&&exactTie){mult+=1;notifyEnemyRelic('parenttie','親の同値勝利：配当倍率 +1');log('銀次《親分の座布団》：同値勝利で配当倍率 +1')}
+  }
+  if(w==='player'){
+    if(S.playerResult.id==='pin'&&hasRelic('sevenpin')){
+      const oldBase=(hifumiFactor>1?winMult:mult);
+      if(hifumiFactor>1)mult=7*hifumiFactor;else mult=Math.max(mult,7);
+      notifyRelic('sevenpin','ピンゾロの基本配当を7倍に変更')
+    }
+    if(S.money<=10&&hasRelic('laststand')){mult+=1;notifyRelic('laststand','所持金10両以下：配当倍率 +1')}
+    if(S.playerParent&&exactTie&&hasRelic('parenttie')){mult+=1;notifyRelic('parenttie','親の同値勝利：配当倍率 +1')}
+  }
+  if(w==='player'&&lose.id!=='123'){
+    if(S.playerResult.id==='ara'&&hasRelic('stormpipe')){mult+=1;notifyRelic('stormpipe','アラシの配当倍率 +1')}
+    if(S.playerResult.id==='456'&&hasRelic('shigorotag')){mult+=1;notifyRelic('shigorotag','シゴロの配当倍率 +1')}
+    if(S.playerFinalRoll===3&&hasRelic('tripletruth')){mult+=1;notifyRelic('tripletruth','3投目成立：配当倍率 +1')}
+    if(S.playerResult.id==='pin'&&hasRelic('pinhunter')){mult+=2;notifyRelic('pinhunter','ピンゾロの配当倍率 +2')}
+    if(['pin','ara','456'].includes(S.playerResult.id)&&hasRelic('greedcup')){mult+=1;notifyRelic('greedcup','特殊役の配当倍率 +1')}
+    if(S.playerParent&&S.playerResult.id==='point'&&hasRelic('parentpipe')){mult+=1;notifyRelic('parentpipe','親の通常役：配当倍率 +1')}
+  }
+  let amt=S.bet*mult;
+  if(hasRelic('boldwallet')){amt=Math.ceil(amt*1.25);notifyRelic('boldwallet',w==='player'?'勝利額 +25%':'支払い額 +25%')}
+  if(w==='player'){amt=Math.min(amt,S.enemyMoney);S.enemyMoney-=amt;S.money+=amt}else{
+    let wouldBankrupt=amt>=S.money;
+    if(wouldBankrupt&&hasRelic('lastcoin')&&!S.tableFlags.lastcoin){amt=Math.max(0,S.money-1);S.tableFlags.lastcoin=true;notifyRelic('lastcoin','破産を回避し、1両で踏みとどまった')}
+    amt=Math.min(amt,S.money);S.money-=amt;S.enemyMoney+=amt
+  }
+  let relicBonus=0;
+  if(w==='player'){
+    const point=Number((S.playerResult.name.match(/^(\d)の目$/)||[])[1]||0);
+    const types=S.selectedDiceIds.map(id=>S.diceInventory.find(x=>x.id===id)?.type||'normal');
+    const uniqueTypes=new Set(types).size;
+    if(hasRelic('luckycoin')){relicBonus+=1;notifyRelic('luckycoin','勝利ボーナス +1両')}
+    if(S.playerParent&&hasRelic('oyabun')){relicBonus+=2;notifyRelic('oyabun','親での勝利 +2両')}
+    if(!S.playerParent&&hasRelic('childcoin')){relicBonus+=2;notifyRelic('childcoin','子での勝利 +2両')}
+    if(point===6&&hasRelic('sixcoin')){relicBonus+=4;notifyRelic('sixcoin','6の目で勝利 +4両')}
+    if(point===4&&hasRelic('fourcoin')){relicBonus+=3;notifyRelic('fourcoin','4の目で勝利 +3両')}
+    if((point===1||point===2)&&hasRelic('lowpride')){relicBonus+=4;notifyRelic('lowpride','低目で勝利 +4両')}
+    if(S.playerFinalRoll===1&&hasRelic('firststrike')){relicBonus+=2;notifyRelic('firststrike','1投目成立 +2両')}
+    if(S.playerFinalRoll===3&&hasRelic('thirdtruth')){relicBonus+=3;notifyRelic('thirdtruth','3投目成立 +3両')}
+    if(S.playerFinalDice.length&&S.playerFinalDice.every(x=>x%2===0)&&hasRelic('evenpouch')){relicBonus+=2;notifyRelic('evenpouch','すべて偶数 +2両')}
+    if(S.playerFinalDice.length&&S.playerFinalDice.every(x=>x%2===1)&&hasRelic('oddpouch')){relicBonus+=2;notifyRelic('oddpouch','すべて奇数 +2両')}
+    if(S.playerResult.id==='ara'&&hasRelic('stormward')){relicBonus+=3;notifyRelic('stormward','アラシ勝利 +3両')}
+    if(S.playerResult.id==='456'&&hasRelic('shigorobonus')){relicBonus+=4;notifyRelic('shigorobonus','シゴロ勝利 +4両')}
+    if(!S.playerParent&&S.bet===S.betMaxAtRound&&hasRelic('maxbetbonus')){relicBonus+=4;notifyRelic('maxbetbonus','上限賭け勝利 +4両')}
+    if(types.some(t=>t!=='normal')&&hasRelic('moddedeye')){relicBonus+=2;notifyRelic('moddedeye','改造骰子使用 +2両')}
+    if(uniqueTypes===types.length&&hasRelic('variety')){relicBonus+=3;notifyRelic('variety','全骰子が別種類 +3両')}
+    if(uniqueTypes===1&&hasRelic('matching')){relicBonus+=3;notifyRelic('matching','全骰子が同種類 +3両')}
+    S.money+=relicBonus;
+  }
+  const wt=w==='player'?'あなたの勝ち':'相手の勝ち';
+  let ex='通常配当';
+  if(bothHifumi){
+    ex='ヒフミ同士：親の勝ち・2倍払い';
+  }else if(losingHifumi){
+    if(hifumiFactor===1){
+      ex=winMult>1?`ヒフミ軽減1倍 × ${win.name}${winMult}倍 = ${mult}倍`:'ヒフミ軽減：1倍払い';
+    }else{
+      ex=winMult>1?`ヒフミ2倍 × ${win.name}${winMult}倍 = ${mult}倍`:'ヒフミ：2倍払い';
+    }
+  }else if(mult>1){ex=`${mult}倍配当`}
+  const pClass=w==='player'?'':' lose';
+  $('#roundResult').innerHTML=`
+    <div class="winner-banner${pClass}">${wt}</div>
+    <div class="duel-result">
+      <div class="duel-side"><div class="who">あなた${S.playerParent?'（親）':'（子）'}</div><div class="role">${S.playerResult.name}</div></div>
+      <div class="duel-vs">VS</div>
+      <div class="duel-side"><div class="who">相手${S.playerParent?'（子）':'（親）'}</div><div class="role">${S.enemyResult.name}</div></div>
+    </div>
+    <div><strong>${amt}両</strong> 移動 <span class="muted">（${ex}）</span>${relicBonus?`<div style="margin-top:6px;color:#f0cf88">遺物ボーナス +${relicBonus}両</div>`:''}</div>
+    <button id="continueRoundBtn" class="primary">次へ</button>`;
+  $('#roundResult').classList.remove('hidden');$('#rollArea').classList.add('hidden');
+  log(`あなた：${S.playerResult.name} / 相手：${S.enemyResult.name} → ${wt}。${amt}両が移動（${ex}）。`);battleHud();
+  $('#continueRoundBtn').onclick=()=>{
+    if(S.money<=0){show('gameOverScreen');return}
+    if(S.enemyMoney<=0){if(S.table?.boss)finishBoss();else finishTable();return}
+    if(!S.table?.boss&&S.round>=6){finishTable();return}
+    S.round++;S.playerParent=!S.playerParent;setupRound()
+  }
+}
+
+function addBossRelic(id){
+  if(!hasRelic(id))S.relics.push({id});
+  if(id==='fourthbowl'){
+    S.useDiceCount+=1;
+    if(S.diceInventory.length<10)S.diceInventory.push({id:uid('normal'),type:'normal'});
+    S.selectedDiceIds=S.selectedDiceIds.slice(0,S.useDiceCount)
+  }
+  notifyRelic(id,'BOSS遺物を獲得した。');renderRelicDrawer();hud()
+}
+function sampleUnique(arr,n){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)}
+function finishBoss(){
+  const bossId=S.table.bossId;
+  if(hasRelic('victorygift')){const before=S.money;S.money=Math.floor(S.money*1.5);notifyRelic('victorygift',`ボス突破：${before}両 → ${S.money}両`)}
+  if(bossId==='ginji')showBoss5Rewards();else showBoss10Rewards()
+}
+function showRewardCards(title,defs,onPick){
+  $('#summaryTitle').textContent=title;
+  $('#summaryBody').innerHTML=`<div class="reward-grid">${defs.map((d,i)=>`<div class="reward-card card boss rarity-frame boss"><div class="rarity-badge"><span class="rarity-dot"></span>BOSS</div><h3>${d.name}</h3><p>${d.desc}</p><button class="primary reward-pick" data-reward-index="${i}">これを選ぶ</button></div>`).join('')}</div>`;
+  $('#nextFloorBtn').classList.add('hidden');show('summaryScreen');
+  document.querySelectorAll('[data-reward-index]').forEach(b=>b.onclick=()=>onPick(Number(b.dataset.rewardIndex)))
+}
+function completeBossReward(){
+  $('#nextFloorBtn').classList.remove('hidden');$('#nextFloorBtn').textContent='次の階層へ';
+  $('#summaryBody').insertAdjacentHTML('beforeend',`<p class="muted">現在 ${S.money}両　・　使用可能骰子 最大${S.useDiceCount}個</p>`)
+}
+function showBoss5Rewards(){
+  const ids=sampleUnique(['bossstake','laststand','fourthroll','sevenpin','parenttie','victorygift'],3);
+  showRewardCards('鉄火の銀次を破った',ids.map(id=>RELICS[id]),i=>{addBossRelic(ids[i]);$('#summaryTitle').textContent=`${RELICS[ids[i]].name}を奪った`;$('#summaryBody').innerHTML=`<div class="reward-card card boss"><h3>${RELICS[ids[i]].name}</h3><p>${RELICS[ids[i]].desc}</p></div>`;completeBossReward()})
+}
+const BOSS10_REWARD_DEFS={
+ dicepack:{name:'賽の詰め合わせ',desc:'Rare以上（Bossを除く）の骰子を3個提示し、その中から2個獲得する。'},
+ shopfree:{name:'上客の札',desc:'各ショップで、最初の商品リロールが無料になる。'},
+ relicpack:{name:'秘蔵品',desc:'Rare以上（Bossを除く）の遺物を3つ提示し、その中から2つ獲得する。'},
+ roomfree:{name:'抜け道の地図',desc:'各階層で最初の部屋リロールが無料。無料更新時は更新前の候補へ一度戻せる。'}
+};
+function showBoss10Rewards(){
+  const extras=sampleUnique(['dicepack','shopfree','relicpack','roomfree'],2);
+  const defs=[RELICS.fourthbowl,...extras.map(x=>BOSS10_REWARD_DEFS[x])];
+  showRewardCards('四ツ目の玄を破った',defs,i=>{
+    if(i===0){addBossRelic('fourthbowl');finalizeSimpleReward('四ツ目の骰子壺')}
+    else{const key=extras[i-1];if(key==='shopfree'){addBossRelic('shopfree');finalizeSimpleReward('上客の札')}
+    else if(key==='roomfree'){addBossRelic('roomfree');finalizeSimpleReward('抜け道の地図')}
+    else if(key==='dicepack')showDicePack()
+    else showRelicPack()}
+  })
+}
+function finalizeSimpleReward(name){$('#summaryTitle').textContent=`${name}を選んだ`;$('#summaryBody').innerHTML=`<p>大ボスの戦利品を獲得した。</p>`;completeBossReward()}
+function showDicePack(){
+  const pool=Object.keys(DICE_TYPES).filter(k=>['RARE','EPIC'].includes(DICE_TYPES[k].rarity));
+  const picks=sampleUnique(pool,Math.min(3,pool.length));let chosen=[];
+  $('#summaryTitle').textContent='賽の詰め合わせ';
+  $('#summaryBody').innerHTML=`<p class="muted">2つ選択してください。</p><div class="reward-grid">${picks.map((k,i)=>{const d=DICE_TYPES[k];return`<div class="reward-select-card card rarity-frame ${rarityClass(d.rarity)}" data-pack="${i}"><div class="rarity-badge"><span class="rarity-dot"></span>${d.rarity}</div><h3>${d.name}</h3><div class="faces">${d.faces.join(' ・ ')}</div></div>`}).join('')}</div><div class="reward-actions"><button id="confirmPack" class="primary" disabled>2つ獲得する</button></div>`;
+  document.querySelectorAll('[data-pack]').forEach(c=>c.onclick=()=>{const i=Number(c.dataset.pack);if(chosen.includes(i)){chosen=chosen.filter(x=>x!==i);c.classList.remove('selected')}else if(chosen.length<2){chosen.push(i);c.classList.add('selected')}$('#confirmPack').disabled=chosen.length!==2});
+  $('#confirmPack').onclick=()=>{chosen.forEach(i=>{if(S.diceInventory.length<10)S.diceInventory.push({id:uid(picks[i]),type:picks[i]})});finalizeSimpleReward('賽の詰め合わせ')}
+}
+function showRelicPack(){
+  const pool=Object.keys(RELICS).filter(k=>['RARE','EPIC'].includes(RELICS[k].rarity)&&!hasRelic(k));
+  const picks=sampleUnique(pool,Math.min(3,pool.length));let chosen=[];
+  $('#summaryTitle').textContent='秘蔵品';
+  $('#summaryBody').innerHTML=`<p class="muted">2つ選択してください。</p><div class="reward-grid">${picks.map((k,i)=>{const d=RELICS[k];return`<div class="reward-select-card card rarity-frame ${rarityClass(d.rarity)}" data-pack="${i}"><div class="rarity-badge"><span class="rarity-dot"></span>${d.rarity}</div><h3>${d.name}</h3><p>${d.desc}</p></div>`}).join('')}</div><div class="reward-actions"><button id="confirmPack" class="primary" disabled>2つ獲得する</button></div>`;
+  document.querySelectorAll('[data-pack]').forEach(c=>c.onclick=()=>{const i=Number(c.dataset.pack);if(chosen.includes(i)){chosen=chosen.filter(x=>x!==i);c.classList.remove('selected')}else if(chosen.length<2){chosen.push(i);c.classList.add('selected')}$('#confirmPack').disabled=chosen.length!==2});
+  $('#confirmPack').onclick=()=>{chosen.forEach(i=>{if(!hasRelic(picks[i]))S.relics.push({id:picks[i]})});renderRelicDrawer();finalizeSimpleReward('秘蔵品')}
+}
+
+function finishTable(){$('#nextFloorBtn').classList.remove('hidden');const diff=S.money-S.startMoney;$('#summaryTitle').textContent=`${S.table.name}を離れた`;$('#summaryBody').innerHTML=`<div class="summary-stat">${diff>=0?'+':''}${diff}両</div><p class="muted">開始時 ${S.startMoney}両 → 現在 ${S.money}両</p>${S.enemyMoney<=0?'<p>相手を破産させた。</p>':''}`;show('summaryScreen')}
+$('#nextFloorBtn').onclick=()=>{if(S.money<=0){show('gameOverScreen');return}S.floor++;renderFloor()};$('#startBtn').onclick=()=>{$('#nextFloorBtn').classList.remove('hidden');S.money=50;S.floor=1;S.useDiceCount=3;S.diceInventory=makeInitialDice();S.selectedDiceIds=S.diceInventory.map(d=>d.id);S.relics=[];S.tableFlags={};renderRelicDrawer();renderFloor()};$('#backMenuBtn').onclick=()=>show('menuScreen');loadSettings();show('menuScreen');
+
+</script></body></html>
