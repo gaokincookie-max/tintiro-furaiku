@@ -87,7 +87,7 @@
 
 </style></head>
 <body><div id="app">
-<header class="topbar"><div><h1>賽ノ目</h1><div class="subtitle">CHINCHIRO ROGUELIKE — v0.07</div></div><div id="runHud" class="top-actions hidden"><div class="hud"><div><span>階層</span><strong id="floorText">1F</strong></div><div><span>所持金</span><strong id="moneyText">50両</strong></div></div><button id="relicBtn" class="secondary mini-btn">遺物 <span id="relicCountText">0</span></button></div></header>
+<header class="topbar"><div><h1>賽ノ目</h1><div class="subtitle">CHINCHIRO ROGUELIKE — v0.07d</div></div><div id="runHud" class="top-actions hidden"><div class="hud"><div><span>階層</span><strong id="floorText">1F</strong></div><div><span>所持金</span><strong id="moneyText">50両</strong></div></div><button id="relicBtn" class="secondary mini-btn">遺物 <span id="relicCountText">0</span></button></div></header>
 <main>
 <section id="menuScreen" class="screen active"><div class="hero card"><div class="kicker">地下賭場へようこそ</div><h2>所持金が、そのまま命だ。</h2><p>三つの骰子を振り、勝って金を増やし、より深い階層へ。骰子を選び、器へ投げ込み、勝って金を増やしながらより深い階層へ。演出と骰子編成を追加した試作です。</p><button id="startBtn" class="primary big">一人用ローグライク</button><button class="ghost big" disabled>対戦モード（準備中）</button></div><div class="settings card"><div class="kicker">PLAY SETTINGS</div><h3>プレイ設定</h3><div class="settings-grid"><div class="setting-item"><label for="playerRollMode">自分の投擲</label><select id="playerRollMode"><option value="manual">手動で振る</option><option value="auto">自動で振る</option></select></div><div class="setting-item"><label for="speedMode">演出速度</label><select id="speedMode"><option value="slow">ゆっくり</option><option value="normal" selected>標準</option><option value="fast">高速</option></select></div></div><p class="muted small">高速にすると投擲・役演出・相手ターンの間隔が短くなります。設定はこの端末に保存されます。</p></div><div class="rules card"><h3>基本ルール</h3><ul><li>初期所持金50両。0両で破産。</li><li>親と子は1勝負ごとに交代。</li><li>子が賭け金を決め、子→親の順に振る。</li><li>最大3投。役が成立したらその場で確定。</li><li>同じ役・目なし同士は親の勝ち。</li><li>ピンゾロ5倍 / アラシ3倍 / シゴロ2倍 / 通常1倍 / ヒフミは2倍払い。</li><li>通常卓は親番が3往復（6勝負）するか、どちらかが破産すると終了。</li></ul></div></section>
 <section id="floorScreen" class="screen"><div class="section-head"><div><div class="kicker">NEXT FLOOR</div><h2 id="floorHeading">第1階層</h2></div><button id="roomRerollBtn" class="secondary">部屋をリロール <span id="roomRerollCost">5両</span></button></div><p class="muted">行き先を1つ選択。通常卓・低配当卓・高配当卓・支度場・ショップから選ばれます。</p><div id="roomChoices" class="choice-grid"></div><div class="note">部屋リロール：最大3回 / 5 → 10 → 20両</div></section>
@@ -383,6 +383,14 @@ function nextRoller(){
 }
 function compare(p,e){let pr=p.rank,er=e.rank;if(p.id==='123'&&hasRelic('reversetalisman')){pr=75;notifyRelic('reversetalisman','ヒフミを特殊役へ反転')}if(p.id==='123'&&!hasRelic('reversetalisman')&&e.id!=='123')return'enemy';if(e.id==='123'&&p.id!=='123')return'player';if(pr>er)return'player';if(er>pr)return'enemy';return S.playerParent?'player':'enemy'}
 function resolveRound(){
+  // Safety guard: both results must exist before settlement.
+  if(!S.playerResult||!S.enemyResult){
+    const missing=!S.playerResult?'player':'enemy';
+    log(`進行保護：${missing==='player'?'あなた':'相手'}の結果が未確定のため投擲へ戻します。`);
+    S.roller=missing;S.rollCount=0;resetDice();setTurn();
+    if(missing==='enemy')scheduleEnemyRoll(timing().enemyStart);else if(S.settings.playerRoll==='auto')schedulePlayerRoll(timing().enemyStart);
+    return;
+  }
   const w=compare(S.playerResult,S.enemyResult),lose=w==='player'?S.enemyResult:S.playerResult,win=w==='player'?S.playerResult:S.enemyResult;
   const bothHifumi=S.playerResult.id==='123'&&S.enemyResult.id==='123'&&!hasRelic('reversetalisman');
   const losingHifumi=lose.id==='123'&&!(w==='player'&&S.playerResult.id==='123'&&hasRelic('reversetalisman'));
