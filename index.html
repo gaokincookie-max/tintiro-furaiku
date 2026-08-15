@@ -67,6 +67,24 @@
   letter-spacing:.14em;
 }
 
+
+.relic-toast.enemy{
+  border-color:#d95a5a!important;
+  background:linear-gradient(180deg,rgba(92,28,28,.98),rgba(48,17,17,.98))!important;
+  box-shadow:0 10px 32px rgba(125,20,20,.30)!important;
+}
+.enemy-tag{
+  display:inline-block;
+  margin-right:8px;
+  padding:2px 6px;
+  border:1px solid #ff7777;
+  border-radius:999px;
+  color:#ffabab;
+  font-size:9px;
+  letter-spacing:.14em;
+  vertical-align:middle;
+}
+
 </style></head>
 <body><div id="app">
 <header class="topbar"><div><h1>賽ノ目</h1><div class="subtitle">CHINCHIRO ROGUELIKE — v0.07</div></div><div id="runHud" class="top-actions hidden"><div class="hud"><div><span>階層</span><strong id="floorText">1F</strong></div><div><span>所持金</span><strong id="moneyText">50両</strong></div></div><button id="relicBtn" class="secondary mini-btn">遺物 <span id="relicCountText">0</span></button></div></header>
@@ -83,6 +101,16 @@ function rarityClass(rarity){return (RARITIES[rarity]||RARITIES.COMMON).cls}
 function hasRelic(id){return S.relics.some(r=>r.id===id)}
 let __uidCounter=0;function uid(prefix='id'){__uidCounter+=1;return `${prefix}-${Date.now().toString(36)}-${__uidCounter}`}
 function notifyRelic(id,message){const r=RELICS[id];if(!r)return;const stack=document.querySelector('#toastStack');if(!stack)return;const t=document.createElement('div');t.className='relic-toast';t.style.setProperty('--rarity',(RARITIES[r.rarity]||RARITIES.COMMON).color);t.innerHTML=`<div class="tname">${r.name}</div><div class="tdesc">${message||r.desc}</div>`;stack.appendChild(t);setTimeout(()=>t.remove(),2700)}
+function notifyEnemyRelic(id,message){
+  const r=RELICS[id];if(!r)return;
+  const stack=document.querySelector('#toastStack');if(!stack)return;
+  const t=document.createElement('div');
+  t.className='relic-toast enemy';
+  t.style.setProperty('--rarity',(RARITIES[r.rarity]||RARITIES.BOSS).color);
+  t.innerHTML=`<div class="tname"><span class="enemy-tag">ENEMY</span>${r.name}</div><div class="tdesc">${message||r.desc}</div>`;
+  stack.appendChild(t);
+  setTimeout(()=>t.remove(),2700);
+}
 const DICE_TYPES={
  normal:{name:'通常骰子',faces:[1,2,3,4,5,6],rarity:'COMMON',price:10,desc:'最も素直な六面骰子。'},
  stable:{name:'安定骰子',faces:[2,3,3,4,4,5],rarity:'COMMON',price:12,desc:'極端な目を捨て、通常役を作りやすくした骰子。'},
@@ -275,7 +303,7 @@ function setupRound(){
   $('#rollArea').classList.add('hidden');$('#roundResult').classList.add('hidden');$('#betPanel').classList.add('hidden');$('#cpuBetPanel').classList.add('hidden');
   $('#quickBetButtons').classList.add('hidden');battleHud();
   if(S.playerParent){
-    if(S.table.boss)S.bet=bossAiBet();
+    if(S.table.boss){S.bet=Number(bossAiBet());if(!Number.isFinite(S.bet)||S.bet<1)S.bet=1;S.bet=Math.max(1,Math.floor(S.bet));}
     else{const m=Math.min(S.table.maxBet,S.enemyMoney,S.money);S.bet=Math.max(1,Math.min(m,Math.ceil(m*(.35+Math.random()*.6))))}
     $('#cpuBetValue').textContent=`${S.bet}両`;$('#cpuBetPanel').classList.remove('hidden');log(`第${S.round}勝負：あなたが親。相手が${S.bet}両を賭ける。`)
   }else{
